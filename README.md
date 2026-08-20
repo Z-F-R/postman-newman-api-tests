@@ -1,5 +1,7 @@
 # Postman Newman API Tests
 
+[![API Tests](https://github.com/Z-F-R/postman-newman-api-tests/actions/workflows/api-tests.yml/badge.svg)](https://github.com/Z-F-R/postman-newman-api-tests/actions/workflows/api-tests.yml)
+
 API test automation project built with **Postman**, **Newman**, and **GitHub Actions**.
 
 The project tests a local mock REST API with automated CRUD scenarios, response validation, pagination, sorting, and JSON Schema validation. The Postman collection can be executed locally through Newman and automatically in CI, with an HTML test report published to GitHub Pages.
@@ -150,9 +152,9 @@ GitHub Actions automatically:
 
 ## Test Report
 
-The latest Newman test report is published through **GitHub Pages**.
+The latest Newman HTML report is available on GitHub Pages:
 
-> The report link will be added after the first successful GitHub Pages deployment.
+https://z-f-r.github.io/postman-newman-api-tests/
 
 ## Source
 
