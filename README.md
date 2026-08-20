@@ -1,54 +1,161 @@
-# Postman + newman + github actions (Simple store template)
+# Postman Newman API Tests
 
-<a href="https://drive.google.com/file/d/1LQ1uG7Tt70Jubuk5loS4dMSk-1AJ5jzz/view?usp=sharing" /> Intro </a>
+API test automation project built with **Postman**, **Newman**, and **GitHub Actions**.
 
-## Task steps / First task
-1. Read: 
-- <a href="https://svitla.com/blog/testing-rest-api-with-postman-and-curl"> Postman & Curl & REST article </a> 
-- <a href="https://learning.postman.com/docs/writing-scripts/script-references/test-examples/">Postman tests examples (off doc)</a>
-- <a href="https://drive.google.com/file/d/1ftlfK91TXTS9GH7ufEXsGujop_LpC5ef/view?usp=sharing" /> Manual schema generation </a>
-2. Download this repo.
-3. Run `npm i` (install node.js dependencies)
-4. Run `npm run tern-on-api`(to run testing server locally )
+The project tests a local mock REST API with automated CRUD scenarios, response validation, pagination, sorting, and JSON Schema validation. The Postman collection can be executed locally through Newman and automatically in CI, with an HTML test report published to GitHub Pages.
 
-### Overview of local server testing
-Routes `/products`, `/orders` and `/users`. Below is a table of supported operations with `products` as example resource. The same operations are also supports for `orders/` and `users/`.
+## Tech Stack
 
-| VERB     |Route          | Input      | Output             |
-|----------|---------------|------------|--------------------|
-| GET      | /products     | *None*     | **Array**          |
-| GET      | /products/:id |  **e.g 3** | **Object**         |
-| POST     | /products     | **object** | **Created object** |
-| PUT      | /products     | **object** | **Updated object** |
-| DELETE   | /products/:id | **e.g 3**  | **Deleted object** |
+* Postman
+* JavaScript
+* Newman
+* Newman HTML Extra Reporter
+* Node.js
+* GitHub Actions
+* GitHub Pages
+* YAML Server
 
+## API Resources
 
-5. Upload `store.collection.json` in Postman app. (skip this exhibit in case you decide to use another public API ) 
-6. Make some integration tests in Postman, could be status code/JSON check and so on. ( in case with another API - write tests based on another one).
+The test suite covers three API resources:
 
-Examples:
-- Test pagination, by way like `http://localhost:3000/users?page=1&pageSize=2`. 
-- Test sorting, by way like `http://localhost:3000/users?sortOrder=ASC&sortKey=firstName`. You can sort an any resource response using query parameters sortOrder and sortKey.
--  Test status code for REST API (200,400 and so on).
--  Test response time.
--  Test response thanks to json schema validation.
--  Try to follow `AAA` approach (arrange, act, assert).
+* Products
+* Orders
+* Users
 
-7. Save new collection with your new integration tests with the same name as `store.collection.json`. ( in case with another API - another file name for json file)
-8. Push to you github repo in main branch ( in case with local server - save local server as well )
+## Test Coverage
 
-###  GH actions practice / Second Task
-9. Add Github action to run `petstore.collection.json` in Github pages by <a href="https://www.linkedin.com/pulse/running-postman-collections-via-github-action-nirmala-jayasanka"> article </a> or use another GH action.
-10. Check github actions for result.
+The collection includes automated checks for:
 
+* GET, POST, PUT, and DELETE requests
+* HTTP status codes
+* Response body data
+* Response headers
+* Response time
+* JSON Schema validation
+* Pagination
+* Sorting
+* Dynamic request chaining
+* Resource creation and update persistence
+* Resource deletion verification
 
-You can use another API to perform  your testing instead of local store API and `store.collection.json`. 
-- <a href="https://github.com/public-apis/public-apis"> Public API list </a>
+Created resource IDs are stored as Postman collection variables and reused by subsequent requests, allowing CRUD scenarios to run without hardcoded resource IDs.
 
-### Usefull links (skip this)
-Examples with different actions in Postman workspace (only take a look once, no need to learn this) 
-- <a href="https://www.postman.com/postman/workspace/postman-answers"> Postman answers </a>
-- <a href="https://restfulapi.net"> REST API Tutorial </a>
+Example flow:
 
-Doc for json schema validation, to check output API response (only take a look once, no need to learn this doc) 
-- <a href="https://json-schema.org"> json schema docs </a>
+```text
+Create resource
+    ↓
+Save generated ID
+    ↓
+Get created resource
+    ↓
+Update resource
+    ↓
+Verify persisted update
+    ↓
+Delete resource
+    ↓
+Verify resource returns 404
+```
+
+## Project Structure
+
+```text
+.
+├── .github/
+│   └── workflows/
+│       └── api-tests.yml
+├── mockApi/
+│   ├── db_back_up.yaml
+│   └── db_stage.yaml
+├── newman/
+│   └── report/
+├── store.collection.json
+├── package.json
+├── package-lock.json
+└── README.md
+```
+
+## Installation
+
+Clone the repository and install the dependencies:
+
+```bash
+git clone https://github.com/Z-F-R/postman-newman-api-tests.git
+cd postman-newman-api-tests
+npm ci
+```
+
+## Running the Mock API
+
+The provided mock API can be started with:
+
+```bash
+npm run tern-on-api
+```
+
+> **Windows note:** the original mock API startup script uses the Unix `cp` command. On Windows, copy the database file first with PowerShell:
+
+```powershell
+Copy-Item mockApi/db_back_up.yaml mockApi/db_stage.yaml -Force
+```
+
+Then start the server:
+
+```powershell
+npx yaml-server --hotReload=off --autoStart=off --port 3000 --database ./mockApi/db_stage.yaml
+```
+
+The API will be available at:
+
+```text
+http://localhost:3000
+```
+
+## Running API Tests
+
+Run the Postman collection through Newman:
+
+```bash
+npm run test:api
+```
+
+The test suite currently executes **27 API requests with 69 automated assertions**.
+
+## Generate HTML Report
+
+Run:
+
+```bash
+npm run test:api:report
+```
+
+The Newman HTML Extra report is generated at:
+
+```text
+newman/report/index.html
+```
+
+## Continuous Integration
+
+GitHub Actions automatically:
+
+1. Installs project dependencies.
+2. Starts the local mock REST API.
+3. Waits until the API is available.
+4. Executes the Postman collection with Newman.
+5. Generates the HTML test report.
+6. Publishes the report to GitHub Pages.
+
+## Test Report
+
+The latest Newman test report is published through **GitHub Pages**.
+
+> The report link will be added after the first successful GitHub Pages deployment.
+
+## Source
+
+The mock REST API and initial Postman collection are based on the training repository provided for the assignment:
+
+`WannaBeDream/Postman-newman-ghActions`
