@@ -94,7 +94,7 @@ npm ci
 The provided mock API can be started with:
 
 ```bash
-npm run tern-on-api
+npm run start:api
 ```
 
 > **Windows note:** the original mock API startup script uses the Unix `cp` command. On Windows, copy the database file first with PowerShell:
